@@ -1,0 +1,810 @@
+/* ========== Reset & Base ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: #000;
+    color: #fff;
+}
+
+canvas {
+    display: block;
+}
+
+/* ========== Utility Classes ========== */
+.hidden {
+    display: none !important;
+}
+
+/* ========== Loading Screen ========== */
+#loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(0, 255, 0, 0.2);
+    border-top-color: #0f0;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-text {
+    font-size: 24px;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+#loadingProgress {
+    color: #0f0;
+    font-size: 16px;
+}
+
+/* ========== Login Screen ========== */
+#loginScreen,
+#waitingRoom {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(22, 33, 62, 0.95) 50%, rgba(15, 52, 96, 0.95) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 900;
+}
+
+#loginScreen h1 {
+    font-size: 3.5em;
+    margin-bottom: 15px;
+    text-shadow: 0 0 30px #0f0, 0 0 60px #0f0;
+    animation: titleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    from { text-shadow: 0 0 30px #0f0, 0 0 60px #0f0; }
+    to { text-shadow: 0 0 40px #0ff, 0 0 80px #0ff; }
+}
+
+.subtitle {
+    font-size: 1.2em;
+    color: #aaa;
+    margin-bottom: 40px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+#usernameInput {
+    padding: 15px 25px;
+    font-size: 18px;
+    border: 2px solid #0f0;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    text-align: center;
+    width: 300px;
+    outline: none;
+    transition: all 0.3s;
+}
+
+#usernameInput:focus {
+    border-color: #0ff;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+#usernameInput::placeholder {
+    color: #666;
+}
+
+.player-count {
+    font-size: 18px;
+    color: #0f0;
+    margin-bottom: 20px;
+}
+
+.controls-hint {
+    position: absolute;
+    bottom: 40px;
+    font-size: 12px;
+    color: #666;
+}
+
+/* ========== Buttons ========== */
+.btn {
+    padding: 15px 40px;
+    font-size: 18px;
+    font-family: inherit;
+    border: 2px solid;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #2a5a2a 0%, #1a3a1a 100%);
+    border-color: #0f0;
+    color: #0f0;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(180deg, #3a7a3a 0%, #2a5a2a 100%);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+    transform: scale(1.05);
+}
+
+.btn-primary:disabled {
+    background: #333;
+    border-color: #555;
+    color: #555;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ========== Game UI ========== */
+#ui {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 800;
+}
+
+/* ========== Crosshair ========== */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+}
+
+#crosshair::before {
+    width: 2px;
+    height: 24px;
+    left: 11px;
+    top: 0;
+}
+
+#crosshair::after {
+    width: 24px;
+    height: 2px;
+    left: 0;
+    top: 11px;
+}
+
+/* ========== HUD Elements ========== */
+.hud {
+    position: absolute;
+    color: #fff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+    font-weight: 500;
+}
+
+.hud-top-left {
+    top: 15px;
+    left: 20px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.hud-info {
+    left: 20px;
+    font-size: 14px;
+}
+
+#height { top: 40px; }
+#weather { top: 65px; }
+#safezone { top: 90px; }
+
+.hud-kill-feed {
+    top: 120px;
+    left: 20px;
+    max-width: 320px;
+}
+
+.kill-entry {
+    padding: 4px 8px;
+    margin: 3px 0;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    font-weight: bold;
+    animation: killSlide 0.3s ease-out;
+    transition: opacity 0.5s;
+}
+
+@keyframes killSlide {
+    from {
+        transform: translateX(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* ========== Prompts ========== */
+.hud-prompt,
+.hud-pickup {
+    bottom: 180px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 18px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hud-pickup {
+    bottom: 130px;
+    font-size: 16px;
+}
+
+/* ========== Player Stats (Bottom Left) ========== */
+#playerStats {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 220px;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.stat-icon {
+    font-size: 20px;
+    margin-right: 10px;
+    width: 24px;
+    text-align: center;
+}
+
+.stat-bar-container {
+    flex: 1;
+    height: 16px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-right: 10px;
+}
+
+.stat-bar {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+
+.health-bar {
+    background: linear-gradient(90deg, #ff4444, #ff6666);
+    width: 100%;
+}
+
+.armor-bar {
+    background: linear-gradient(90deg, #4488ff, #66aaff);
+    width: 0%;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: right;
+}
+
+.stat-row.low-health .health-bar {
+    animation: healthPulse 0.5s ease-in-out infinite;
+}
+
+@keyframes healthPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.stat-row.in-poison {
+    border: 1px solid #ff4444;
+    animation: poisonBorder 0.5s ease-in-out infinite;
+}
+
+@keyframes poisonBorder {
+    0%, 100% { border-color: #ff4444; }
+    50% { border-color: #ff8888; }
+}
+
+/* ========== Ammo Display (Bottom Center) ========== */
+#ammoDisplay {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    padding: 15px 25px;
+    border-radius: 10px;
+    border: 2px solid #555;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#ammoDisplay.has-weapon {
+    border-color: #ffaa00;
+}
+
+.ammo-icon {
+    font-size: 32px;
+}
+
+.ammo-info {
+    display: flex;
+    align-items: baseline;
+    font-family: 'Courier New', monospace;
+}
+
+.ammo-current {
+    font-size: 36px;
+    font-weight: bold;
+    color: #ffcc00;
+    min-width: 50px;
+    text-align: right;
+}
+
+.ammo-current.low {
+    color: #ff8800;
+}
+
+.ammo-current.empty {
+    color: #ff4444;
+    animation: ammoFlash 0.3s ease-in-out infinite;
+}
+
+@keyframes ammoFlash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.ammo-separator {
+    font-size: 24px;
+    color: #888;
+    margin: 0 5px;
+}
+
+.ammo-reserve {
+    font-size: 24px;
+    color: #aaa;
+    min-width: 40px;
+}
+
+.weapon-name {
+    font-size: 12px;
+    color: #888;
+    border-left: 1px solid #444;
+    padding-left: 15px;
+}
+
+/* ========== Equipment Panel ========== */
+#equipmentPanel {
+    position: absolute;
+    bottom: 210px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #444;
+    border-radius: 10px;
+    padding: 12px;
+    width: 180px;
+}
+
+.equipment-title {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 10px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+}
+
+.equipment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.equipment-slot {
+    background: rgba(50, 50, 50, 0.8);
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+    transition: all 0.2s;
+}
+
+.equipment-slot.has-item {
+    background: rgba(0, 80, 0, 0.5);
+    border-color: #0a0;
+}
+
+.equipment-slot.has-item .slot-icon-large {
+    transform: scale(1.1);
+}
+
+.slot-icon-large {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 4px;
+    transition: transform 0.2s;
+}
+
+.slot-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.slot-label {
+    font-size: 10px;
+    color: #666;
+}
+
+.slot-value {
+    font-size: 12px;
+    color: #fff;
+    font-weight: bold;
+}
+
+.slot-value.highlight {
+    color: #0f0;
+    animation: slotGlow 0.5s ease-out;
+}
+
+@keyframes slotGlow {
+    0% { text-shadow: 0 0 10px #0f0; transform: scale(1.2); }
+    100% { text-shadow: none; transform: scale(1); }
+}
+
+/* ========== Reload Indicator ========== */
+#reloadIndicator {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-align: center;
+    border: 2px solid #ffaa00;
+}
+
+.reload-text {
+    font-size: 16px;
+    color: #ffcc00;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.reload-bar {
+    width: 180px;
+    height: 10px;
+    background: #333;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.reload-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #ffcc00, #ff8800);
+    width: 0%;
+    transition: width 0.05s linear;
+    border-radius: 5px;
+}
+
+/* ========== Alive Count ========== */
+.hud-alive {
+    top: 15px;
+    right: 20px;
+    font-size: 26px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 8px 16px;
+    border-radius: 8px;
+}
+
+/* ========== Scoreboard ========== */
+#scoreboard {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.92);
+    padding: 25px 35px;
+    border-radius: 12px;
+    display: none;
+    min-width: 400px;
+    max-height: 70vh;
+    overflow-y: auto;
+    border: 2px solid #0f0;
+    box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+    pointer-events: auto;
+}
+
+#scoreboard h3 {
+    margin-bottom: 20px;
+    color: #0f0;
+    font-size: 1.5em;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+}
+
+.scoreboard-entry {
+    padding: 8px 0;
+    border-bottom: 1px solid #222;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.scoreboard-entry:last-child {
+    border-bottom: none;
+}
+
+.scoreboard-entry.dead {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.scoreboard-total {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid #333;
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+/* ========== Victory Screen ========== */
+#victory {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 56px;
+    color: gold;
+    text-shadow: 0 0 30px yellow, 0 0 60px orange, 0 0 90px red;
+    display: none;
+    animation: victoryPulse 1s ease-in-out infinite;
+    text-align: center;
+    white-space: nowrap;
+}
+
+@keyframes victoryPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* ========== Death Screen ========== */
+#deathScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    background: rgba(139, 0, 0, 0.8);
+    padding: 40px 60px;
+    border-radius: 15px;
+    border: 2px solid #ff4444;
+}
+
+#deathScreen h2 {
+    font-size: 2em;
+    color: #ff4444;
+    margin-bottom: 10px;
+}
+
+#deathScreen p {
+    color: #aaa;
+    margin: 5px 0;
+}
+
+#killedBy {
+    color: #ff8888;
+    font-size: 1.2em;
+}
+
+/* ========== Minimap ========== */
+#minimap {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 180px;
+    height: 180px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+}
+
+#minimapCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ========== Connection Status ========== */
+.connection-status {
+    position: absolute;
+    top: 50px;
+    right: 20px;
+    font-size: 14px;
+    padding: 5px 10px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 5px;
+}
+
+.connection-status.disconnected {
+    color: #ff4444;
+}
+
+.connection-status.connected {
+    color: #44ff44;
+}
+
+/* ========== Player Name Tags ========== */
+.player-nametag {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* ========== Pickup Notification ========== */
+.pickup-notification {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 100, 0, 0.9);
+    color: #0f0;
+    padding: 15px 30px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    z-index: 1000;
+    border: 2px solid #0f0;
+    animation: pickupAppear 0.3s ease-out;
+}
+
+@keyframes pickupAppear {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* ========== No Ammo Warning ========== */
+.no-ammo-warning {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(100, 0, 0, 0.9);
+    color: #ff4444;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    border: 2px solid #ff4444;
+    animation: warningShake 0.3s ease-out;
+}
+
+@keyframes warningShake {
+    0%, 100% { transform: translateX(-50%); }
+    25% { transform: translateX(-48%); }
+    75% { transform: translateX(-52%); }
+}
+
+/* ========== Responsive Design ========== */
+@media (max-width: 768px) {
+    #loginScreen h1 {
+        font-size: 2em;
+    }
+
+    .subtitle {
+        font-size: 0.9em;
+        padding: 0 20px;
+    }
+
+    #usernameInput {
+        width: 250px;
+    }
+
+    #minimap {
+        width: 120px;
+        height: 120px;
+    }
+
+    #equipmentPanel {
+        width: 150px;
+        bottom: 160px;
+    }
+
+    #playerStats {
+        width: 180px;
+    }
+
+    #ammoDisplay {
+        padding: 10px 15px;
+    }
+
+    .ammo-current {
+        font-size: 28px;
+    }
+
+    .hud-alive {
+        font-size: 20px;
+    }
+
+    #victory {
+        font-size: 32px;
+    }
+
+    .controls-hint {
+        font-size: 10px;
+        padding: 0 20px;
+    }
+}

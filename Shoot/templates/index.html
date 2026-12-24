@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战术纪元：觉醒 - Battle Royale Multiplayer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text">正在加载游戏资源...</div>
+            <div id="loadingProgress"></div>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="hidden">
+        <h1>🎯 战术纪元：觉醒</h1>
+        <p class="subtitle">多人在线大逃杀</p>
+        <div class="login-form">
+            <input type="text" id="usernameInput" placeholder="输入你的名字..." maxlength="12">
+            <button id="joinBtn" class="btn btn-primary">加入游戏</button>
+        </div>
+        <p class="player-count" id="playerCount">在线玩家: 0</p>
+        <p class="controls-hint">控制: WASD移动 | 鼠标射击 | 空格跳跃 | R换弹 | H治疗 | E拾取 | F开门 | Tab计分板</p>
+    </div>
+
+    <!-- Game UI -->
+    <div id="ui" class="hidden">
+        <!-- Crosshair -->
+        <div id="crosshair"></div>
+
+        <!-- Top Left Info -->
+        <div class="hud hud-top-left" id="instructions">等待其他玩家...</div>
+        <div class="hud hud-info" id="height">高度: 300m</div>
+        <div class="hud hud-info" id="weather">天气: 晴</div>
+        <div class="hud hud-info" id="safezone">安全区: 半径 100m</div>
+
+        <!-- Kill Feed -->
+        <div class="hud hud-kill-feed" id="killFeed"></div>
+
+        <!-- Player Stats (Bottom Left) -->
+        <div id="playerStats">
+            <div class="stat-row" id="healthRow">
+                <span class="stat-icon">❤️</span>
+                <div class="stat-bar-container">
+                    <div class="stat-bar health-bar" id="healthBar"></div>
+                </div>
+                <span class="stat-value" id="healthValue">100</span>
+            </div>
+            <div class="stat-row" id="armorRow">
+                <span class="stat-icon">🛡️</span>
+                <div class="stat-bar-container">
+                    <div class="stat-bar armor-bar" id="armorBar"></div>
+                </div>
+                <span class="stat-value" id="armorValue">0</span>
+            </div>
+        </div>
+
+        <!-- Ammo Display (Bottom Center) -->
+        <div id="ammoDisplay" class="hidden">
+            <div class="ammo-icon">🔫</div>
+            <div class="ammo-info">
+                <span class="ammo-current" id="ammoCurrent">0</span>
+                <span class="ammo-separator">/</span>
+                <span class="ammo-reserve" id="ammoReserve">0</span>
+            </div>
+            <div class="weapon-name" id="weaponName">无武器</div>
+        </div>
+
+        <!-- Equipment Panel (Bottom Right, above minimap) -->
+        <div id="equipmentPanel">
+            <div class="equipment-title">📦 装备栏</div>
+            <div class="equipment-grid">
+                <div class="equipment-slot" id="weaponSlot">
+                    <div class="slot-icon-large">🔫</div>
+                    <div class="slot-info">
+                        <span class="slot-label">武器</span>
+                        <span class="slot-value" id="weaponDisplay">无</span>
+                    </div>
+                </div>
+                <div class="equipment-slot" id="armorSlot">
+                    <div class="slot-icon-large">🛡️</div>
+                    <div class="slot-info">
+                        <span class="slot-label">护甲</span>
+                        <span class="slot-value" id="armorDisplay">0</span>
+                    </div>
+                </div>
+                <div class="equipment-slot" id="ammoSlot">
+                    <div class="slot-icon-large">📦</div>
+                    <div class="slot-info">
+                        <span class="slot-label">备弹</span>
+                        <span class="slot-value" id="reserveDisplay">0</span>
+                    </div>
+                </div>
+                <div class="equipment-slot" id="medkitSlot">
+                    <div class="slot-icon-large">💊</div>
+                    <div class="slot-info">
+                        <span class="slot-label">医疗包</span>
+                        <span class="slot-value" id="medkitDisplay">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reload Indicator -->
+        <div id="reloadIndicator" class="hidden">
+            <div class="reload-text">🔄 换弹中...</div>
+            <div class="reload-bar">
+                <div class="reload-progress" id="reloadProgress"></div>
+            </div>
+        </div>
+
+        <!-- Alive Count -->
+        <div class="hud hud-alive" id="aliveCount">👥 0</div>
+
+        <!-- Interaction Prompts -->
+        <div class="hud hud-prompt" id="prompt" style="display: none;"></div>
+        <div class="hud hud-pickup" id="pickup" style="display: none;"></div>
+
+        <!-- Scoreboard -->
+        <div id="scoreboard"></div>
+
+        <!-- Victory Screen -->
+        <div id="victory">🏆 大吉大利，今晚吃鸡！</div>
+
+        <!-- Death Screen -->
+        <div id="deathScreen" class="hidden">
+            <h2>你被淘汰了！</h2>
+            <p id="killedBy"></p>
+            <p>观战中...</p>
+        </div>
+
+        <!-- Minimap -->
+        <div id="minimap">
+            <canvas id="minimapCanvas"></canvas>
+        </div>
+
+        <!-- Connection Status -->
+        <div id="connectionStatus" class="connection-status">🟢 已连接</div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>
